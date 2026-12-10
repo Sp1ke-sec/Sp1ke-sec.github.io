@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="Protect 靶机来源：MazeSec 作者：群主 系统：Linux 难度：Baby 信息收集 端口探测 使用 Nmap 进行端口扫描。 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19">
+<title>MazeSec Protect</title>
+
+<link rel='canonical' href='https://Sp1ke-sec.github.io/p/mazesec-protect/'>
+
+<link rel="stylesheet" href="/scss/style.min.3dc2b87862416cdfa498393fe10f71a7856c63450472efbab1e94150643be501.css"><meta property='og:title' content="MazeSec Protect">
+<meta property='og:description' content="Protect 靶机来源：MazeSec 作者：群主 系统：Linux 难度：Baby 信息收集 端口探测 使用 Nmap 进行端口扫描。 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19">
+<meta property='og:url' content='https://Sp1ke-sec.github.io/p/mazesec-protect/'>
+<meta property='og:site_name' content='Sp1ke-sec 安全博客'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:published_time' content='2026-12-10T17:13:10&#43;08:00'/><meta property='article:modified_time' content='2026-12-10T17:13:10&#43;08:00'/>
+<meta name="twitter:title" content="MazeSec Protect">
+<meta name="twitter:description" content="Protect 靶机来源：MazeSec 作者：群主 系统：Linux 难度：Baby 信息收集 端口探测 使用 Nmap 进行端口扫描。 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19">
+    <link rel="shortcut icon" href="/favicon.ico" />
+
+  
+
+
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="切换菜单">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        
+            
+            <figure class="site-avatar">
+                <a href="/">
+                
+                    
+                    
+                    
+                        
+                        <img src="/img/avatar_hu1489495842607495246.jpg" width="300"
+                            height="300" class="site-logo" loading="lazy" alt="Avatar">
+                    
+                
+                </a>
+                
+                    <span class="emoji">🚭</span>
+                
+            </figure>
+            
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">Sp1ke-sec 安全博客</a></h1>
+            <h2 class="site-description">这里是 Sp1ke-sec</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='https://github.com/Sp1ke-sec'
+                        target="_blank"
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>主页</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/%E5%85%B3%E4%BA%8E/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>关于</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>归档</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>搜索</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/%E5%8F%8B%E6%83%85%E9%93%BE%E6%8E%A5/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>友情链接</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>暗色模式</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">目录</h2>
+        
+        <div class="widget--toc">
+            <nav id="TableOfContents">
+  <ol>
+    <li><a href="#信息收集">信息收集</a>
+      <ol>
+        <li><a href="#端口探测">端口探测</a></li>
+        <li><a href="#web-探测">Web 探测</a></li>
+      </ol>
+    </li>
+    <li><a href="#立足点">立足点</a></li>
+  </ol>
+</nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="main-article">
+    <header class="article-header">
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            <a href="/categories/mazesec/" style="background-color: #2a9d8f; color: #fff;">
+                MazeSec
+            </a>
+        
+            <a href="/categories/very-easy/" >
+                Very Easy
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/mazesec-protect/">MazeSec Protect</a>
+        </h2>
+    
+        
+    </div>
+
+    
+    
+    
+    
+    <footer class="article-time">
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                <time class="article-time--published">2026-12-10</time>
+            </div>
+        
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                <time class="article-time--reading">
+                    阅读时长: 3 分钟
+                </time>
+            </div>
+        
+    </footer>
+    
+
+    
+</div>
+
+</header>
+
+    <section class="article-content">
+    
+    
+    <h1 id="protect">Protect
+</h1><p>靶机来源：MazeSec</p>
+<p>作者：群主</p>
+<p>系统：Linux</p>
+<p>难度：Baby</p>
+<h2 id="信息收集">信息收集
+</h2><h3 id="端口探测">端口探测
+</h3><p>使用 <code>Nmap</code> 进行端口扫描。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span><span class="lnt">25
+</span><span class="lnt">26
+</span><span class="lnt">27
+</span><span class="lnt">28
+</span><span class="lnt">29
+</span><span class="lnt">30
+</span><span class="lnt">31
+</span><span class="lnt">32
+</span><span class="lnt">33
+</span><span class="lnt">34
+</span><span class="lnt">35
+</span><span class="lnt">36
+</span><span class="lnt">37
+</span><span class="lnt">38
+</span><span class="lnt">39
+</span><span class="lnt">40
+</span><span class="lnt">41
+</span><span class="lnt">42
+</span><span class="lnt">43
+</span><span class="lnt">44
+</span><span class="lnt">45
+</span><span class="lnt">46
+</span><span class="lnt">47
+</span><span class="lnt">48
+</span><span class="lnt">49
+</span><span class="lnt">50
+</span><span class="lnt">51
+</span><span class="lnt">52
+</span><span class="lnt">53
+</span><span class="lnt">54
+</span><span class="lnt">55
+</span><span class="lnt">56
+</span><span class="lnt">57
+</span><span class="lnt">58
+</span><span class="lnt">59
+</span><span class="lnt">60
+</span><span class="lnt">61
+</span><span class="lnt">62
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">┌──<span class="o">(</span>root㉿kali<span class="o">)</span>-<span class="o">[</span>~/MazeSec/Protect<span class="o">]</span>
+</span></span><span class="line"><span class="cl">└─# nmap -Pn -sV -sC --min-rate <span class="m">3000</span> -p- 10.218.173.8
+</span></span><span class="line"><span class="cl">Starting Nmap 7.99 <span class="o">(</span> https://nmap.org <span class="o">)</span> at 2026-12-10 08:15 +0000
+</span></span><span class="line"><span class="cl">Nmap scan report <span class="k">for</span> localhost <span class="o">(</span>10.218.173.8<span class="o">)</span>
+</span></span><span class="line"><span class="cl">Host is up <span class="o">(</span>0.0019s latency<span class="o">)</span>.
+</span></span><span class="line"><span class="cl">Not shown: <span class="m">65533</span> closed tcp ports <span class="o">(</span>reset<span class="o">)</span>
+</span></span><span class="line"><span class="cl">PORT     STATE SERVICE VERSION
+</span></span><span class="line"><span class="cl">22/tcp   open  ssh     OpenSSH 10.0p2 Debian 7+deb13u4 <span class="o">(</span>protocol 2.0<span class="o">)</span>
+</span></span><span class="line"><span class="cl">3000/tcp open  ppp?
+</span></span><span class="line"><span class="cl"><span class="p">|</span> fingerprint-strings: 
+</span></span><span class="line"><span class="cl"><span class="p">|</span>   GenericLines: 
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     HTTP/1.0 <span class="m">500</span> Internal Server Error
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     content-length: <span class="m">856</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     Puma caught this error: undefined method <span class="sb">`</span>split<span class="s1">&#39; for nil (NoMethodError)
+</span></span></span><span class="line"><span class="cl"><span class="s1">|     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/client.rb:313:in `rescue in parser_execute&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/client.rb:301:in <span class="sb">`</span>parser_execute<span class="s1">&#39;
+</span></span></span><span class="line"><span class="cl"><span class="s1">|     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/client.rb:280:in `try_to_finish&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/server.rb:323:in <span class="sb">`</span>reactor_wakeup<span class="s1">&#39;
+</span></span></span><span class="line"><span class="cl"><span class="s1">|     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/server.rb:270:in `block in run&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/reactor.rb:124:in <span class="sb">`</span>wakeup!<span class="s1">&#39;
+</span></span></span><span class="line"><span class="cl"><span class="s1">|     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/reactor.rb:84:in `block in select_loop&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/reactor.rb:83:in <span class="sb">`</span><span class="k">select</span><span class="s1">&#39;
+</span></span></span><span class="line"><span class="cl"><span class="s1">|     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/reactor.rb:83:in `select_loop&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     /var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/reactor.rb:47:in
+</span></span><span class="line"><span class="cl"><span class="p">|</span>   GetRequest: 
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     HTTP/1.0 <span class="m">403</span> Forbidden
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     content-type: text/html<span class="p">;</span> <span class="nv">charset</span><span class="o">=</span>utf-8
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     content-length: <span class="m">6901</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     &lt;!DOCTYPE html&gt;
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     &lt;html <span class="nv">lang</span><span class="o">=</span><span class="s2">&#34;en&#34;</span>&gt;
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     &lt;head&gt;
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     &lt;meta <span class="nv">charset</span><span class="o">=</span><span class="s2">&#34;utf-8&#34;</span> /&gt;
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     &lt;meta <span class="nv">name</span><span class="o">=</span><span class="s2">&#34;viewport&#34;</span> <span class="nv">content</span><span class="o">=</span><span class="s2">&#34;width=device-width, initial-scale=1&#34;</span>&gt;
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     &lt;meta <span class="nv">name</span><span class="o">=</span><span class="s2">&#34;turbo-visit-control&#34;</span> <span class="nv">content</span><span class="o">=</span><span class="s2">&#34;reload&#34;</span>&gt;
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     &lt;title&gt;Action Controller: Exception caught&lt;/title&gt;
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     &lt;style&gt;
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     body <span class="o">{</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     background-color: <span class="c1">#FAFAFA;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     color: <span class="c1">#333;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     color-scheme: light dark<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     supported-color-schemes: light dark<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     margin: 0px<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     body, p, ol, ul, td <span class="o">{</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     font-family: helvetica, verdana, arial, sans-serif<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     font-size: 13px<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     line-height: 18px<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     font-size: 11px<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     white-space: pre-wrap<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     pre.box <span class="o">{</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     border: 1px solid <span class="c1">#EEE;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     padding: 10px<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     margin: 0px<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     width: 958px<span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     header <span class="o">{</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     color: <span class="c1">#F0F0F0;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>     background: <span class="c1">#C00;</span>
+</span></span><span class="line"><span class="cl"><span class="p">|</span>_    padding:
+</span></span><span class="line"><span class="cl">MAC Address: 08:00:27:F4:20:C5 <span class="o">(</span>Oracle VirtualBox virtual NIC<span class="o">)</span>
+</span></span><span class="line"><span class="cl">Service Info: OS: Linux<span class="p">;</span> CPE: cpe:/o:linux:linux_kernel
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+</span></span><span class="line"><span class="cl">Nmap <span class="k">done</span>: <span class="m">1</span> IP address <span class="o">(</span><span class="m">1</span> host up<span class="o">)</span> scanned in 17.78 seconds
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>3000 端口跑的是 Rails 应用，用的是 Puma 8.0.2。</p>
+<blockquote>
+<p>Ruby/Rails/Puma 是一套 Web 技术栈，分别对应语言、框架、服务器三层。</p>
+<p>Ruby 是一门动态、面向对象、解释型的编程语言。</p>
+<p>Rails （Ruby on Rails）是框架，核心理念是 MVC + 约定。</p>
+<p>​	HTTP 请求 → routes.rb 路由表 → Controller <code>/app/controller/*.rb</code> 处理请求 → Model 	<code>app/models/*.rb</code> 操作数据库 → View <code>/app/views/**/*.erb *.jbuilder</code> 渲染输出</p>
+<p>Puma 是 Ruby 的应用服务器，负责监听端口、接收 HTTP 请求、交给 Rails 处理、再把响应发回去。</p>
+</blockquote>
+<p>通过第一段 GenericLines 触发的 Puma 内部崩溃可用看出，使用的是 puma-8.0.2，而 <code>/var/lib/gems/3.3.0/</code> 则说明 Ruby 版本是 3.3.0。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">HTTP/1.0 <span class="m">500</span> Internal Server Error
+</span></span><span class="line"><span class="cl">content-length: <span class="m">856</span>
+</span></span><span class="line"><span class="cl">Puma caught this error: undefined method <span class="sb">`</span>split<span class="s1">&#39; for nil (NoMethodError)
+</span></span></span><span class="line"><span class="cl"><span class="s1">/var/lib/gems/3.3.0/gems/puma-8.0.2/lib/puma/client.rb:313:in `rescue in parser_execute&#39;</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>而第二段 GetRequest 的响应是 Rails 的 403 异常页，6091 字节的响应体说明返回的是完整堆栈页而非精简错误页。</p>
+<p><code>Action Controller: Exception caught</code> 页面标题来自 Rails 自带的调试异常页模板，说明开启了调试。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">HTTP/1.0 <span class="m">403</span> Forbidden
+</span></span><span class="line"><span class="cl">content-type: text/html<span class="p">;</span> <span class="nv">charset</span><span class="o">=</span>utf-8
+</span></span><span class="line"><span class="cl">content-length: <span class="m">6901</span>
+</span></span><span class="line"><span class="cl">&lt;meta <span class="nv">name</span><span class="o">=</span><span class="s2">&#34;turbo-visit-control&#34;</span> <span class="nv">content</span><span class="o">=</span><span class="s2">&#34;reload&#34;</span>&gt;
+</span></span><span class="line"><span class="cl">&lt;title&gt;Action Controller: Exception caught&lt;/title&gt;
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>开启调试/开发模式时，访问 <code>/rails/info/routes</code> 列出全部路由；<code>/rails/info/properties</code> 暴露完整环境。</p>
+<h3 id="web-探测">Web 探测
+</h3><p><img src="/p/mazesec-protect/assets/image-20261202133847171.png"
+	width="2554"
+	height="1520"
+	srcset="/p/mazesec-protect/assets/image-20261202133847171_hu12510462512043827217.png 480w, /p/mazesec-protect/assets/image-20261202133847171_hu18115441710744057417.png 1024w"
+	loading="lazy"
+	
+		alt="image-20261202133847171"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="168"
+		data-flex-basis="403px"
+	
+></p>
+<p>Notice 处使用弱口令 123456 即可解开。</p>
+<p><img src="/p/mazesec-protect/assets/image-20261210161807769.png"
+	width="450"
+	height="187"
+	srcset="/p/mazesec-protect/assets/image-20261210161807769_hu15624836008907860991.png 480w, /p/mazesec-protect/assets/image-20261210161807769_hu2602924386063080339.png 1024w"
+	loading="lazy"
+	
+		alt="image-20261210161807769"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="240"
+		data-flex-basis="577px"
+	
+></p>
+<p>用户凭证 <code>denghan:wMu25zg1cRdbFzTTdybD</code></p>
+<p><img src="/p/mazesec-protect/assets/image-20261210161922311.png"
+	width="2538"
+	height="1510"
+	srcset="/p/mazesec-protect/assets/image-20261210161922311_hu7486784691834801914.png 480w, /p/mazesec-protect/assets/image-20261210161922311_hu6910742157035960391.png 1024w"
+	loading="lazy"
+	
+		alt="image-20261210161922311"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="168"
+		data-flex-basis="403px"
+	
+></p>
+<p>登录后可知用户 Role 为 Client，也不过是个普通用户。</p>
+<h2 id="立足点">立足点
+</h2><p>从页面下方我们可知服务及版本为 <strong>Camaleon CMS 2.9.4</strong></p>
+<p>没有已知的 CVE，所以访问该版本上游源码 <a class="link" href="https://github.com/owen2345/camaleon-cms/tree/2.9.4"  target="_blank" rel="noopener"
+    >https://github.com/owen2345/camaleon-cms/tree/2.9.4</a> 尝试找出其他可用路径。</p>
+<p><code>/config/routes/admin.rb</code> 可知路由；<code>/app/views/camaleon_cms/default_theme/post_type.json.jbuilder</code> 可知视图。</p>
+<p>访问 <code>http://10.218.173.8:3000/backup.json</code> 得知其 id 及 post_type_id。</p>
+<p><img src="/p/mazesec-protect/assets/image-20261210164025392.png"
+	width="1971"
+	height="1435"
+	srcset="/p/mazesec-protect/assets/image-20261210164025392_hu2851336131162411151.png 480w, /p/mazesec-protect/assets/image-20261210164025392_hu3627597461278975229.png 1024w"
+	loading="lazy"
+	
+		alt="image-20261210164025392"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="137"
+		data-flex-basis="329px"
+	
+></p>
+<p>带出 <code>id=4;post_type_id=2</code></p>
+<p>访问  <code>/admin/post_type/2/posts/4</code>。</p>
+<p><img src="/p/mazesec-protect/assets/image-20261210164202804.png"
+	width="2557"
+	height="535"
+	srcset="/p/mazesec-protect/assets/image-20261210164202804_hu1706142184393432906.png 480w, /p/mazesec-protect/assets/image-20261210164202804_hu11874614917050738537.png 1024w"
+	loading="lazy"
+	
+		alt="image-20261210164202804"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="477"
+		data-flex-basis="1147px"
+	
+></p>
+<p>成功得知 Backup 内容。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">-----BEGIN OPENSSH PRIVATE KEY-----
+</span></span><span class="line"><span class="cl">b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+</span></span><span class="line"><span class="cl">QyNTUxOQAAACA1D7PsW0widGKSDBCQlIO1+BJ7ujEG+D8uaFRftk8T+QAAAJAKj2t4Co9r
+</span></span><span class="line"><span class="cl">eAAAAAtzc2gtZWQyNTUxOQAAACA1D7PsW0widGKSDBCQlIO1+BJ7ujEG+D8uaFRftk8T+Q
+</span></span><span class="line"><span class="cl">AAAEC8H+Lrn+ESS2gZvhXM37RG6ayJNcI9uH1jzMd0ySezwDUPs+xbTCJ0YpIMEJCUg7X4
+</span></span><span class="line"><span class="cl">Enu6MQb4Py5oVF+2TxP5AAAADHJvb3RAUHJvdGVjdAE<span class="o">=</span>
+</span></span><span class="line"><span class="cl">-----END OPENSSH PRIVATE KEY-----
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>保存私钥并导出公钥。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">chmod <span class="m">600</span> tmp
+</span></span><span class="line"><span class="cl">ssh-keygen -yf tmp <span class="c1"># -y 从私钥中读出公钥 | -f 指定私钥文件路径</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><img src="/p/mazesec-protect/assets/image-20261210164413926.png"
+	width="1222"
+	height="271"
+	srcset="/p/mazesec-protect/assets/image-20261210164413926_hu15181302487870630594.png 480w, /p/mazesec-protect/assets/image-20261210164413926_hu9216195289726750401.png 1024w"
+	loading="lazy"
+	
+		alt="image-20261210164413926"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="450"
+		data-flex-basis="1082px"
+	
+></p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUPs+xbTCJ0YpIMEJCUg7X4Enu6MQb4Py5oVF+2TxP5 root@Protect
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>使用私钥 SSH 登录 root 得到 flag。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">ssh -i tmp root@10.218.173.8
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><img src="/p/mazesec-protect/assets/image-20261210164552847.png"
+	width="1090"
+	height="873"
+	srcset="/p/mazesec-protect/assets/image-20261210164552847_hu7825071323764935101.png 480w, /p/mazesec-protect/assets/image-20261210164552847_hu8874544763776539789.png 1024w"
+	loading="lazy"
+	
+		alt="image-20261210164552847"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="124"
+		data-flex-basis="299px"
+	
+></p>
+
+</section>
+
+
+    <footer class="article-footer">
+    
+
+    
+    <section class="article-copyright">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    </footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside class="related-content--wrapper">
+    <h2 class="section-title">相关文章</h2>
+    <div class="related-content">
+        <div class="flex article-list--tile">
+            
+                
+<article class="">
+    <a href="/p/mazesec-shuke/">
+        
+        
+
+        <div class="article-details">
+            <h2 class="article-title">MazeSec Shuke</h2>
+        </div>
+    </a>
+</article>
+
+            
+                
+<article class="">
+    <a href="/p/mazesec-bug/">
+        
+        
+
+        <div class="article-details">
+            <h2 class="article-title">MazeSec Bug</h2>
+        </div>
+    </a>
+</article>
+
+            
+                
+<article class="">
+    <a href="/p/mazesec-dockyard/">
+        
+        
+
+        <div class="article-details">
+            <h2 class="article-title">MazeSec Dockyard</h2>
+        </div>
+    </a>
+</article>
+
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+        2026 Sp1ke
+    </section>
+    
+    <section class="powerby">
+        
+            记录安全学习 <br/>
+        使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="3.26.0">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+    </section>
+</footer>
+
+
+    
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    
+    <div class="pswp__bg"></div>
+
+    
+    <div class="pswp__scroll-wrap">
+
+        
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                
+                
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js"integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo="crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js"integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU="crossorigin="anonymous"
+                defer
+                >
+            </script><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css"crossorigin="anonymous"
+            ><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css"crossorigin="anonymous"
+            >
+
+            </main>
+        </div>
+        <script 
+                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
+                
+                >
+            </script><script type="text/javascript" src="/ts/main.js" defer></script>
+<script>
+    (function () {
+        const customFont = document.createElement('link');
+        customFont.href = "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap";
+
+        customFont.type = "text/css";
+        customFont.rel = "stylesheet";
+
+        document.head.appendChild(customFont);
+    }());
+</script>
+<style>
+.article-content .highlight-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--card-border-radius);
+}
+.article-content .highlight-wrap .highlight {
+  margin:0;
+}
+ 
+.article-content .highlight-wrap.collapse {
+  max-height: 380px;
+}
+ 
+.article-content .highlight-wrap.collapse::after {
+  content: "";
+  position: absolute;
+  left:0;
+  bottom:0;
+  width:100%;
+  height: 80px;
+  background: linear-gradient(transparent, var(--pre-background-color));
+  pointer-events: none;
+}
+ 
+.article-content .code-expand-btn {
+  position:absolute;
+  bottom:8px;
+  right:12px;
+  z-index:2;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--card-background);
+  color: var(--text-color);
+  cursor: pointer;
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.highlight-wrap').forEach(wrap=>{
+    const btn = wrap.querySelector('.code-expand-btn');
+    btn.addEventListener('click', ()=>{
+      wrap.classList.toggle('collapse');
+      btn.innerText = wrap.classList.contains('collapse') ? "▼ 展开" : "▲ 收起";
+    })
+  })
+})
+</script>
+
+    </body>
+</html>
